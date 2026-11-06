@@ -25,16 +25,24 @@ public static class LearningMapValidation
             game.Heal(-3);
             Require(game.CurrentHp == 5, "Negative healing must not cause damage.");
 
-            int[] expectedHp = { 3, 2, 2, 3, 12, 17, 8, 10, 6, 17, 12, 11, 18, 22, 28, 6, 10, 28, 35, 37, 76, 30 };
-            int[] expectedCost = { 2, 4, 3, 2, 5, 5, 3, 4, 5, 7, 5, 3, 5, 7, 7, 3, 4, 9, 7, 7, 7, 9 };
+            int[] expectedHp = { 3, 2, 2, 3, 12, 17, 8, 10, 6, 17, 12, 11, 18, 22, 28, 6, 10, 28, 35, 37, 76, 30, 46, 24, 32, 20 };
+            int[] expectedCost = { 2, 4, 3, 2, 5, 5, 3, 4, 5, 7, 5, 3, 5, 7, 7, 3, 4, 9, 7, 7, 7, 9, 5, 6, 7, 6 };
             string[] expectedAllies = { "AC", "AC", "AC", "AC", "AC", "AC",
                 "ABC", "ACK", "ACF", "ACO", "AC", "ABC", "ABCK", "ACFO", "ABCFKO", "ACG", "ACH", "ACGH",
-                "ACD", "ACE", "ACDE", "ACDEGH" };
+                "ACD", "ACE", "ACDE", "ACDEGH", "AC", "ACI", "ACJ", "ACIJ" };
             var unitO = Resources.Load<AllyUnitData>("AllyUnit/015");
             Require(unitO != null && unitO.unitName == "O" && unitO.cost == 2 && unitO.maxHp == 2
                 && unitO.attackPower == 3 && unitO.skillTiming == SkillTiming.OnPlaced
                 && unitO.skillType == SkillType.AttackOneDir && unitO.howToPut == HowToPut.None
                 && unitO.prefab != null, "Incorrect O data.");
+            var unitI = Resources.Load<AllyUnitData>("AllyUnit/009");
+            Require(unitI != null && unitI.unitName == "I" && unitI.cost == 1 && unitI.maxHp == 2
+                && unitI.attackPower == 1 && unitI.skillTiming == SkillTiming.OnPlaced
+                && unitI.skillType == SkillType.PushOneDir && unitI.prefab != null, "Incorrect I data.");
+            var unitJ = Resources.Load<AllyUnitData>("AllyUnit/010");
+            Require(unitJ != null && unitJ.unitName == "J" && unitJ.cost == 2 && unitJ.maxHp == 2
+                && unitJ.attackPower == 1 && unitJ.skillTiming == SkillTiming.OnPlaced
+                && unitJ.skillType == SkillType.PullOneDir && unitJ.prefab != null, "Incorrect J data.");
             for (int stage = 1; stage <= expectedHp.Length; stage++)
             {
                 var inspectorAllies = new List<AllyUnitData> { Resources.Load<AllyUnitData>("AllyUnit/002") };
@@ -61,7 +69,7 @@ public static class LearningMapValidation
             try { board.ParseMapData("2 3 allies=does-not-exist\n1"); }
             catch (FormatException) { rejected = true; }
             Require(rejected, "Invalid roster must be rejected.");
-            Debug.Log("LearningMapValidation PASS: 22 maps, per-map rosters, O, enemy references, uncapped healing, invalid roster.");
+            Debug.Log("LearningMapValidation PASS: 26 maps, per-map rosters, O, enemy references, uncapped healing, invalid roster.");
         }
         finally { UnityEngine.Object.DestroyImmediate(root); }
     }

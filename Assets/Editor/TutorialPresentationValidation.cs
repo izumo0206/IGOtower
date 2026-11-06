@@ -58,8 +58,8 @@ public static class TutorialPresentationValidation
             var introduction = roots.SelectMany(r => r.GetComponentsInChildren<StageUnitIntroduction>(true)).Single();
             var introductionData = new SerializedObject(introduction);
             var introductions = introductionData.FindProperty("introductions");
-            string[] introductionStages = { "map7", "map8", "map9", "map10", "map16", "map17", "map19", "map20" };
-            string[] introductionUnits = { "002", "011", "006", "015", "007", "008", "004", "005" };
+            string[] introductionStages = { "map7", "map8", "map9", "map10", "map16", "map17", "map19", "map20", "map24", "map25" };
+            string[] introductionUnits = { "002", "011", "006", "015", "007", "008", "004", "005", "009", "010" };
             Require(introductions.arraySize == introductionStages.Length, "Missing new-unit introduction");
             for (int i = 0; i < introductions.arraySize; i++)
             {
@@ -75,12 +75,17 @@ public static class TutorialPresentationValidation
             Require(introductionData.FindProperty("dialog").objectReferenceValue == dialog,
                 "Introduction must reuse the tutorial navigator UI");
             var stageTutorials = introductionData.FindProperty("stageTutorials");
-            Require(stageTutorials.arraySize == 1, "Missing placement-rule tutorial");
+            Require(stageTutorials.arraySize == 2, "Missing stage-rule tutorial");
             var placementTutorial = stageTutorials.GetArrayElementAtIndex(0);
             Require(placementTutorial.FindPropertyRelative("stageName").stringValue == "map12"
                 && placementTutorial.FindPropertyRelative("tutorialId").stringValue == "surrounded-placement"
                 && !string.IsNullOrWhiteSpace(placementTutorial.FindPropertyRelative("message").stringValue),
                 "Surrounded-placement explanation must target map12 and have its own read-state ID");
+            var holeTutorial = stageTutorials.GetArrayElementAtIndex(1);
+            Require(holeTutorial.FindPropertyRelative("stageName").stringValue == "map23"
+                && holeTutorial.FindPropertyRelative("tutorialId").stringValue == "holes-and-surrounding"
+                && !string.IsNullOrWhiteSpace(holeTutorial.FindPropertyRelative("message").stringValue),
+                "Hole explanation must target map23 and have its own read-state ID");
             var game = roots.SelectMany(r => r.GetComponentsInChildren<GameManager>(true)).Single();
             Require(game.tutorialDialog == dialog, "Gameplay must respect the introduction input blocker");
             var closeMenu = (Button)menuData.FindProperty("closeButton").objectReferenceValue;
