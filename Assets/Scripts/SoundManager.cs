@@ -10,6 +10,8 @@ public class SoundManager : MonoBehaviour
     [SerializeField] private AudioClip _errorSound;
     [SerializeField] private AudioClip _switchSound;
 
+    [SerializeField] private AudioClip _retrySound;
+
     [SerializeField] private AudioSource _bgmSource; // BGMを鳴らす用のAudioSource
 
     // フェード処理が重複しないように覚えておく箱
@@ -169,5 +171,10 @@ public class SoundManager : MonoBehaviour
     public void PlaySwitchSE()
     {
         PlaySE(_switchSound);
+    }
+
+    public void PlayRetrySE()
+    {
+        PlaySE(_retrySound);
     }
 }

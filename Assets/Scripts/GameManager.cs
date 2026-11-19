@@ -96,6 +96,7 @@ public class GameManager : MonoBehaviour
     public AudioClip _gameBGM;
     public AudioClip _gameoverSound;
     public AudioClip _gameclearSound;
+
     private void Awake()
     {
         if (Instance == null)
@@ -556,6 +557,7 @@ public class GameManager : MonoBehaviour
     /// </summary>
     public void RetryStage()
     {
+        SoundManager.Instance.PlayRetrySE();
         // 現在開いているシーンを再度読み込む
         string currentScene = SceneManager.GetActiveScene().name;
         SceneManager.LoadScene(currentScene);
@@ -566,6 +568,7 @@ public class GameManager : MonoBehaviour
     /// </summary>
     public void ReturnToStageSelect()
     {
+        SoundManager.Instance.PlaySwitchSE();
         SceneManager.LoadScene("SelectStage");
     }
 
