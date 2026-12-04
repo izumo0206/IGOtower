@@ -39,6 +39,7 @@ public class AllyUnit : Unit
     // データからIDやスキル種別を取得できるようにプロパティを公開
     public string UnitId => _unitData != null ? _unitData.unitId : "";
     public SkillType Skill => _unitData != null ? _unitData.skillType : SkillType.None;
+    public bool HasTurnEndSkill => _unitData != null && _unitData.skillTiming == SkillTiming.OnTurnEnd;
 
     public static event Action<AllyUnit> OnAllyDestroyed;
 

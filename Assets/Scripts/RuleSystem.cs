@@ -187,7 +187,7 @@ public class RuleSystem : MonoBehaviour
                 {
                     if (IsEnemySurrounded(enemy))
                     {
-                        enemy.Captured();
+                        enemy.Captured(newPiecePos);
                     }
                 }
             }
