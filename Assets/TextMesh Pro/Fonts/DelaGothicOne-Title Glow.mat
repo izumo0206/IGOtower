@@ -41,7 +41,7 @@ Material:
     - _PerspectiveFilter: 0.875
     - _ScaleRatioA: 0.95652175
     - _ScaleRatioB: 1
-    - _ScaleRatioC: 0.10163042
+    - _ScaleRatioC: 0.62524927
     - _ScaleX: 1
     - _ScaleY: 1
     - _ShaderFlags: 0
@@ -53,7 +53,7 @@ Material:
     - _StencilWriteMask: 255
     - _TextureHeight: 512
     - _TextureWidth: 1024
-    - _UnderlayDilate: 0.8
+    - _UnderlayDilate: 0.09
     - _UnderlayOffsetX: 0
     - _UnderlayOffsetY: 0
     - _UnderlaySoftness: 1
