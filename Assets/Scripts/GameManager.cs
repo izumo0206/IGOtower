@@ -448,9 +448,12 @@ public class GameManager : MonoBehaviour
 
     private IEnumerator StartPlayerTurnDelayed()
     {
-        yield return new WaitForSeconds(0.5f);
+        yield return new WaitForSeconds(FeelSettings.Current.battleStartDelay);
         ChangePhase(GamePhase.PlayerTurn);
     }
+
+    // Assets/Animation/CutInShow.anim の長さ
+    private const float CutInClipLength = 2.0f;
 
     private IEnumerator ShowCutInRoutine()
     {
@@ -460,10 +463,14 @@ public class GameManager : MonoBehaviour
             yield break;
         }
         cutInPanel.SetActive(true);
-        
-        // アニメーションが終わるまで待つ（例: 2秒）
-        yield return new WaitForSeconds(2.0f);
-        
+
+        // 2秒のアニメーションを、指定の表示時間に収まるよう速めて再生する
+        float duration = Mathf.Max(0.1f, FeelSettings.Current.turnCutInDuration);
+        Animator cutInAnimator = cutInPanel.GetComponentInChildren<Animator>();
+        if (cutInAnimator != null) cutInAnimator.speed = CutInClipLength / duration;
+
+        yield return new WaitForSeconds(duration);
+
         cutInPanel.SetActive(false);
     }
 
@@ -496,22 +503,7 @@ public class GameManager : MonoBehaviour
 
             case GamePhase.ExecuteAllySkills:
                 // TODO: 「ターン終了時効果」を持つ味方ユニットのスキルを一斉発動する
-                var allies = FindObjectsOfType<AllyUnit>();
-
-                foreach (var ally in allies)
-                {
-                    if (ally == null) continue;
-
-                    ally.OnTurnEnd();
-
-                    if (CurrentPhase == GamePhase.GameClear || CurrentPhase == GamePhase.GameOver)
-                    {
-                        return;
-                    }
-                }
-
-                // 発動完了後、EnemyTurnへ
-                ChangePhase(GamePhase.EnemyTurn);
+                StartCoroutine(ExecuteTurnEndSkillsRoutine(FindObjectsOfType<AllyUnit>()));
                 break;
 
             case GamePhase.EnemyTurn:
@@ -524,17 +516,9 @@ public class GameManager : MonoBehaviour
                 break;
 
             case GamePhase.GameClear:
-                if (SoundManager.Instance != null)
-                {
-                    SoundManager.Instance.PlayBGMWithFadeIn(_gameclearSound, 0.5f, false);
-                }  
                 Debug.Log("GAME CLEAR!!");
                 GameSession.EnsureInstance().HandleBattleClear();
-                if (!TutorialManager.IsTutorialMode){
-                    if (nextStageButton != null)
-                        nextStageButton.gameObject.SetActive(GameSession.EnsureInstance().HasNextPuzzleStage);
-                    if (gameClearPanel != null) gameClearPanel.SetActive(true);
-                }
+                StartCoroutine(ShowClearAfterFinishBlow());
                 break;
 
             case GamePhase.GameOver:
@@ -549,6 +533,59 @@ public class GameManager : MonoBehaviour
                 Debug.Log("GAME OVER...");
                 if (gameOverPanel != null) gameOverPanel.SetActive(true);
                 break;
+        }
+    }
+
+    /// <summary>
+    /// ターン終了時スキルを1体ずつ、間を空けて発動する。
+    /// 発動順は従来どおり（FindObjectsOfType の順）で、結果は一斉発動と変わらない。
+    /// </summary>
+    private IEnumerator ExecuteTurnEndSkillsRoutine(AllyUnit[] allies)
+    {
+        FeelSettings fs = FeelSettings.Current;
+        bool first = true;
+
+        foreach (var ally in allies)
+        {
+            if (ally == null || !ally.HasTurnEndSkill) continue;
+
+            yield return new WaitForSeconds(first ? fs.turnEndSkillLeadIn : fs.turnEndSkillInterval);
+            first = false;
+            if (ally == null) continue;
+
+            ally.PlayPlaceEffect(); // 発動する駒を一瞬膨らませて「この駒が動いた」と見せる
+            ally.OnTurnEnd();
+
+            if (CurrentPhase == GamePhase.GameClear || CurrentPhase == GamePhase.GameOver)
+            {
+                yield break;
+            }
+        }
+
+        // 最後のスキルの演出を見せてから敵ターンへ
+        if (!first) yield return new WaitForSeconds(fs.turnEndSkillInterval);
+
+        // 発動完了後、EnemyTurnへ
+        ChangePhase(GamePhase.EnemyTurn);
+    }
+
+    /// <summary>
+    /// 最後の一撃の演出（止め・弾け）を見せきってから、クリアの音と画面を出す。
+    /// ヒットストップ中も進むよう実時間で待つ。
+    /// </summary>
+    private IEnumerator ShowClearAfterFinishBlow()
+    {
+        yield return new WaitForSecondsRealtime(FeelSettings.Current.clearPanelDelay);
+
+        if (SoundManager.Instance != null)
+        {
+            SoundManager.Instance.PlayBGMWithFadeIn(_gameclearSound, 0.5f, false);
+        }
+        if (!TutorialManager.IsTutorialMode)
+        {
+            if (nextStageButton != null)
+                nextStageButton.gameObject.SetActive(GameSession.EnsureInstance().HasNextPuzzleStage);
+            if (gameClearPanel != null) gameClearPanel.SetActive(true);
         }
     }
 
@@ -724,14 +761,21 @@ public class GameManager : MonoBehaviour
     private IEnumerator EnemyTurnSequenceRoutine(EnemyUnit[] enemies, AllyUnit[] onEnemyTurnAllies)
     {
         Debug.Log("敵のターン開始");
-        yield return new WaitForSeconds(0.5f);
+        FeelSettings fs = FeelSettings.Current;
+        yield return new WaitForSeconds(fs.enemyTurnLeadIn);
 
         foreach (var enemy in enemies)
         {
-            if (enemy == null || enemy.CurrentHp <= 0) continue;
+            // 囲み破壊の演出中の敵は、見た目は残っていても攻撃しない
+            if (enemy == null || enemy.IsDefeated || enemy.CurrentHp <= 0) continue;
 
+            // 攻撃力0の敵は何も起きないので、待ち時間を作らない
+            if (enemy.AttackPower <= 0) continue;
 
-            int damage = enemy.AttackPower; 
+            // どの敵が攻撃したか見えるようにする（待ち時間を「何もない時間」にしない）
+            enemy.PlayAttackEffect();
+
+            int damage = enemy.AttackPower;
 
 
             // 味方のシールドで順番に受ける
@@ -754,7 +798,7 @@ public class GameManager : MonoBehaviour
                 }
             }
 
-            yield return new WaitForSeconds(0.4f);
+            yield return new WaitForSeconds(fs.enemyAttackInterval);
         }
 
         if (CurrentPhase == GamePhase.EnemyTurn)
