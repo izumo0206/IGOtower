@@ -7,8 +7,7 @@ public class FadeManager : MonoBehaviour
 {
     public static FadeManager Instance; // どこからでも呼べるようにする
     public CanvasGroup canvasGroup;     // さっきの Canvas Group を紐付ける
-    [Tooltip("未使用：暗転時間は Resources/FeelSettings の sceneFadeDuration で調整する")]
-    public float fadeDuration = 0.5f;
+    public float fadeDuration = 0.5f;   // 暗転にかかる時間
 
     private void Awake()
     {
@@ -32,8 +31,6 @@ public class FadeManager : MonoBehaviour
 
     private IEnumerator FadeAndLoad(string sceneName)
     {
-        // シーンの値より FeelSettings を優先する（調整値を一か所にまとめる）
-        float fadeDuration = Mathf.Max(0.01f, FeelSettings.Current.sceneFadeDuration);
         canvasGroup.blocksRaycasts = true;
         // 1. フワッと暗くする（Fade Out）
         float elapsed = 0;

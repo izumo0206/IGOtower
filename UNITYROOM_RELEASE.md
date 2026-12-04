@@ -23,6 +23,5 @@
 - SPUM
 - Hisa Cube Animal
 - Space Exploration GUI Kit
-- Dela Gothic One（タイトルロゴ。SIL Open Font License 1.1、Copyright 2020 The Dela Gothic Project Authors。ライセンス文は `Assets/TextMesh Pro/Fonts/DelaGothicOne-OFL.txt`）
 
 unityroomの説明欄にも、各アセットの正式な配布元と要求される表記を掲載してください。

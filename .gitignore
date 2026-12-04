@@ -97,7 +97,3 @@ InitTestScene*.unity*
 
 # Auto-generated scenes by play mode tests
 /[Aa]ssets/[Ii]nit[Tt]est[Ss]cene*.unity*
-
-# KitWright MCP local config (contains access token)
-/.mcp.json
-/.mcp.json.bak

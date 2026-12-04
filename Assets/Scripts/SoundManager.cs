@@ -25,7 +25,9 @@ public class SoundManager : MonoBehaviour
     private static float _masterVolume = 1f;
     private static bool _volumeLoaded;
 
-    private readonly Dictionary<AudioClip, float> _lastPlayedAt = new Dictionary<AudioClip, float>();
+    private Queue<AudioClip> _seQueue = new Queue<AudioClip>();
+
+    private bool _isPlayingQueue = false;
 
     public static float MasterVolume
     {
@@ -85,23 +87,29 @@ public class SoundManager : MonoBehaviour
         }
     }
 
-    /// <summary>
-    /// 効果音を即座に鳴らす（映像と音をずらさない）。
-    /// 同じ音を FeelSettings.sameSeMinInterval 以内に重ねて鳴らさない。同時ヒットは1回の音にまとめる。
-    /// </summary>
     public void PlaySE(AudioClip clip)
     {
-        if (clip == null) return;
+        _seQueue.Enqueue(clip);
 
-        float now = Time.unscaledTime;
-        if (_lastPlayedAt.TryGetValue(clip, out float last)
-            && now - last < FeelSettings.Current.sameSeMinInterval)
+        if (!_isPlayingQueue)
         {
-            return;
+            StartCoroutine(ProcessSEQueueRoutine());
         }
+    }
 
-        _lastPlayedAt[clip] = now;
-        PlayClip(clip);
+    private IEnumerator ProcessSEQueueRoutine()
+    {
+        _isPlayingQueue = true;
+
+        while(_seQueue.Count > 0)
+        {
+            AudioClip nextClip = _seQueue.Dequeue();
+
+            PlayClip(nextClip);
+
+            yield return new WaitForSeconds(0.15f);
+        }
+        _isPlayingQueue = false;
     }
 
     public void PlayBGMWithFadeIn(AudioClip bgmClip, float fadeDuration = 1.0f, bool isLoop = true)
