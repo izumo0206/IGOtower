@@ -79,6 +79,55 @@ public class FeelSettings : ScriptableObject
     [Tooltip("シーン切り替えのフェードアウト・フェードインそれぞれの時間（秒）")]
     public float sceneFadeDuration = 0.25f;
 
+    [Header("敵の攻撃：ダメージの数字")]
+    [Tooltip("数字のフォント（ttf）。空なら耐久表示と同じフォント")]
+    public Font damageNumberFont;
+    [Tooltip("数字の大きさ（1920x1080 基準）")]
+    public float damageNumberFontSize = 90f;
+    public Color damageNumberColor = new Color(1f, 0.32f, 0.25f, 1f);
+    [Tooltip("数字のフチの太さ（0〜1）")]
+    public float damageNumberOutlineWidth = 0.25f;
+    public Color damageNumberOutlineColor = new Color(0.15f, 0.02f, 0.05f, 1f);
+    [Tooltip("攻撃した敵から、数字をどれだけ上に出すか（マス=1）")]
+    public float damageNumberOffsetY = 0.95f;
+    [Tooltip("数字が出るときに弾ける時間（秒）")]
+    public float damageNumberPopDuration = 0.15f;
+    [Tooltip("数字が出るときの最大拡大率")]
+    public float damageNumberPopScale = 1.35f;
+    [Tooltip("全敵の行動が終わってから、数字が飛び始めるまで（秒）")]
+    public float damageNumberHoldBeforeFly = 0.2f;
+    [Tooltip("数字が耐久表示まで飛ぶ時間（秒）")]
+    public float damageNumberFlyDuration = 0.35f;
+    [Tooltip("次の数字が飛び出すまでの間隔（秒）")]
+    public float damageNumberFlyStagger = 0.1f;
+    [Tooltip("飛ぶときの山なりの高さ（1920x1080 基準のピクセル）")]
+    public float damageNumberArcHeight = 80f;
+    [Tooltip("耐久表示に届くときの大きさ（倍率）")]
+    public float damageNumberEndScale = 0.6f;
+
+    [Header("敵の攻撃：耐久が減る瞬間")]
+    [Tooltip("耐久表示が跳ねる大きさ（倍率）")]
+    public float hpHitPunchScale = 1.25f;
+    [Tooltip("耐久表示が跳ねて戻るまで（秒）")]
+    public float hpHitDuration = 0.25f;
+    [Tooltip("耐久が減った瞬間の文字の色")]
+    public Color hpHitColor = new Color(1f, 0.35f, 0.3f, 1f);
+    public float damageLandShakeDuration = 0.15f;
+    public float damageLandShakeMagnitude = 0.08f;
+    [Tooltip("数字が届いた瞬間に鳴らす音（空なら鳴らさない）")]
+    public AudioClip damageLandSound;
+    [Tooltip("最後の数字が届いてから、プレイヤーのターンに移るまで（秒）")]
+    public float damageAfterLandDelay = 0.15f;
+
+    [Header("タップの波紋（押せたことの確認）")]
+    [Tooltip("波紋が広がって消えるまで（秒）")]
+    public float tapEffectDuration = 0.35f;
+    [Tooltip("波紋の最初の直径（1920x1080 基準のピクセル）")]
+    public float tapEffectStartSize = 24f;
+    [Tooltip("波紋の最後の直径（1920x1080 基準のピクセル）")]
+    public float tapEffectEndSize = 110f;
+    public Color tapEffectColor = new Color(0.75f, 0.95f, 1f, 0.9f);
+
     [Header("クリア")]
     [Tooltip("最後の敵を倒してからクリア画面を出すまで（秒・実時間）")]
     public float clearPanelDelay = 0.9f;

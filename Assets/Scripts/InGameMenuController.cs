@@ -135,12 +135,6 @@ public sealed class InGameMenuController : MonoBehaviour
         if (string.IsNullOrWhiteSpace(stageName))
             return "ステージ未選択";
 
-        if (stageName.StartsWith("map", StringComparison.OrdinalIgnoreCase)
-            && int.TryParse(stageName.Substring(3), out int stageNumber))
-        {
-            return $"ステージ {stageNumber}";
-        }
-
-        return stageName;
+        return GameSession.GetStageDisplayName(stageName);
     }
 }

@@ -96,6 +96,21 @@ public class GameSession : MonoBehaviour
         return nextStage != null;
     }
 
+    /// <summary>ステージのファイル名（map1 など）を画面に出す名前（ステージ 1）にする。</summary>
+    public static string GetStageDisplayName(string stageName)
+    {
+        return TryGetStageNumber(stageName, out int stageNumber) ? $"ステージ {stageNumber}" : stageName;
+    }
+
+    /// <summary>ステージのファイル名（map1 など）から番号を取り出す。</summary>
+    public static bool TryGetStageNumber(string stageName, out int stageNumber)
+    {
+        stageNumber = 0;
+        return !string.IsNullOrEmpty(stageName)
+            && stageName.StartsWith("map", System.StringComparison.OrdinalIgnoreCase)
+            && int.TryParse(stageName.Substring(3), out stageNumber);
+    }
+
     public bool TryGetSelectedMap(out string mapText)
     {
         mapText = SelectedMapText;

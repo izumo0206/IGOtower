@@ -165,11 +165,11 @@ public class TutorialManager : MonoBehaviour
 
     private IEnumerator EndTurnAndWatch()
     {
-        tutorialDialog.ShowInstruction("ターンを終了しよう", "右側の <b>End（ターン終了）</b>\nを押してください。");
+        tutorialDialog.ShowInstruction("ターンを終了しよう", "右側の <b>ターン終了</b>\nを押してください。");
         _waitingForEndTurn = true;
         yield return new WaitUntil(() => _gameManager.CurrentPhase != GamePhase.PlayerTurn);
         _waitingForEndTurn = false;
-        tutorialDialog.ShowInstruction("HPに注目！", "敵の攻撃でHPが減ります。\n右上のHPを見てみましょう。", focusHp: true);
+        tutorialDialog.ShowInstruction("耐久に注目！", "敵の攻撃で耐久が減ります。\n右上の耐久を見てみましょう。", focusHp: true);
         yield return new WaitUntil(() => _gameManager.CurrentPhase == GamePhase.PlayerTurn
             || _gameManager.CurrentPhase == GamePhase.GameClear || _gameManager.CurrentPhase == GamePhase.GameOver);
         // 反撃後の数値を確認してから次の会話へ移る。
@@ -180,10 +180,10 @@ public class TutorialManager : MonoBehaviour
     {
         switch (dir)
         {
-            case UnitDirection.Up: return "↑ 上";
-            case UnitDirection.Down: return "↓ 下";
-            case UnitDirection.Left: return "← 左";
-            default: return "→ 右";
+            case UnitDirection.Up: return "△（上）";
+            case UnitDirection.Down: return "▽（下）";
+            case UnitDirection.Left: return "＜（左）";
+            default: return "＞（右）";
         }
     }
 
@@ -194,11 +194,11 @@ public class TutorialManager : MonoBehaviour
         yield return Place(0, 0, "001", UnitDirection.Up, "1 / 4　ネコAを配置しよう");
         yield return Say("できました！ ネコAは配置したときに攻撃します。\n配置を確定すると、ネコごとのコストを消費します。", NavigatorExpression.Happy);
         yield return EndTurnAndWatch();
-        yield return Say("ターンを終了すると、敵が攻撃してきます。\nHPが0になる前に、すべての敵を倒しましょう。", NavigatorExpression.Thinking);
+        yield return Say("ターンを終了すると、敵が攻撃してきます。\n耐久が0になる前に、すべての敵を倒しましょう。", NavigatorExpression.Thinking);
         yield return Say("次はネコDです。\nこのネコは、ターン終了時に攻撃します！");
         yield return Place(1, 3, "004", UnitDirection.Up, "2 / 4　ネコDを配置しよう");
         yield return EndTurnAndWatch();
-        yield return Say("HPが減ってきましたね。\n回復が得意なネコFを配置してみましょう。", NavigatorExpression.Thinking);
+        yield return Say("耐久が減ってきましたね。\n回復が得意なネコFを配置してみましょう。", NavigatorExpression.Thinking);
         yield return Place(2, 5, "006", UnitDirection.Up, "3 / 4　ネコFで回復しよう");
         yield return EndTurnAndWatch();
         yield return Say("最後は「囲み」です！\nHPが高い敵も、上下左右を味方で囲むと倒せます。\nネコAで、囲みを完成させましょう！");

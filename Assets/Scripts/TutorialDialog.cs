@@ -25,7 +25,7 @@ public class TutorialDialog : MonoBehaviour
     [SerializeField] private RectTransform speechBubble;
     [SerializeField] private RectTransform navigatorName;
     [SerializeField] private RectTransform continuePrompt;
-    [Header("HPへの注目")]
+    [Header("耐久への注目")]
     [SerializeField] private RectTransform hpFocusTarget;
     [SerializeField] private RectTransform hpFocusOverlay;
     [SerializeField] private RectTransform[] hpFocusShades;

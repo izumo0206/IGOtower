@@ -71,7 +71,7 @@ public class AllyUnitData : ScriptableObject
         // 攻撃力の数字を別の色（オレンジ色等）にするためのTextMeshProリッチテキストタグ
         string powText = $"<color=#FF7F50>{attackPower}</color>";
 
-        string desc = $"コスト: {cost}   HP: {maxHp}   POWER: {powText}\n";
+        string desc = $"コスト: {cost}   HP: {maxHp}   攻撃力: {powText}\n";
         
         if (skillType == SkillType.None)
         {
@@ -79,7 +79,7 @@ public class AllyUnitData : ScriptableObject
             return desc;
         }
 
-        string timingStr = skillTiming == SkillTiming.OnPlaced ? "【入場時】" : "【ターン終了時】";
+        string timingStr = skillTiming == SkillTiming.OnPlaced ? "【配置時】" : "【ターン終了時】";
         string effectStr = "";
         switch (skillType)
         {
@@ -95,7 +95,7 @@ public class AllyUnitData : ScriptableObject
             case SkillType.HealLeader: 
                 // 回復スキルの数字も色を変える場合（例：緑色）
                 string healText = $"<color=#32CD32>{attackPower}</color>";
-                effectStr = $"プレイヤーのHPを {healText} 回復"; 
+                effectStr = $"耐久を {healText} 回復"; 
                 break;
             case SkillType.DebuffOneDir:
                 string debuff1Text = $"<color=#9B59B6>{attackPower}</color>";
@@ -106,14 +106,14 @@ public class AllyUnitData : ScriptableObject
                 effectStr = $"周囲の敵すべての攻撃力を {debuffAllText} 下げる";
                 break;
             case SkillType.PushOneDir:
-                effectStr = $"指定方向１マスの敵を {powText} マス押し出す";
+                effectStr = $"指定方向1マスの敵を {powText} マス押し出す";
                 break;
             case SkillType.PullOneDir:
-                effectStr = $"指定方向２マスの敵を {powText} マス引き寄せる";
+                effectStr = $"指定方向2マスの敵を {powText} マス引き寄せる";
                 break;
             case SkillType.Shield:
                 string shieldText = $"<color=#FF7F50>{maxHp}</color>";
-                effectStr = $"シールド 体力： {shieldText} ";
+                effectStr = $"シールド HP: {shieldText}";
                 break;
         }
 

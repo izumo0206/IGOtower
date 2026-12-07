@@ -12,7 +12,8 @@ public class StageButton : MonoBehaviour
     public void Setup(string stageName, bool isCleared, UnityEngine.Events.UnityAction onClickAction)
     {
         // 1. テキストを設定
-        stageNameText.text = stageName;
+        // ステージ選択画面なので、ボタンには番号だけを出す
+        stageNameText.text = GameSession.TryGetStageNumber(stageName, out int stageNumber) ? stageNumber.ToString() : stageName;
 
         // 2. クリア状況に応じて、マークを表示/非表示にする
         clearMark.SetActive(isCleared);

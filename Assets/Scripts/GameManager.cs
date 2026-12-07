@@ -633,26 +633,23 @@ public class GameManager : MonoBehaviour
         ChangePhase(GamePhase.ExecuteAllySkills);
     }
 
-    /// <summary>
-    /// 敵ターン（ダメージ計算）の処理
-    /// </summary>
-    private void ProcessEnemyAttacks(int damage)
+    private DamageNumberFx _damageNumberFx;
+    private UIManager _uiManager;
+
+    private UIManager GetUIManager()
     {
-        // TODO: 盤面にいる全敵ユニットを取得し、攻撃力の合計を出す
-        // int totalEnemyDamage = CalculateTotalEnemyDamage();
+        if (_uiManager == null) _uiManager = FindObjectOfType<UIManager>();
+        return _uiManager;
+    }
 
-        TakeDamage(damage);
-
-        // 勝敗・進行の判定
-        if (CurrentHp <= 0)
+    private DamageNumberFx GetDamageNumberFx()
+    {
+        if (_damageNumberFx == null)
         {
-            
-            ChangePhase(GamePhase.GameOver);
+            UIManager ui = GetUIManager();
+            _damageNumberFx = DamageNumberFx.Create(ui != null ? ui.HpFont : null);
         }
-        else if (CheckAllEnemiesDefeated())
-        {
-            ChangePhase(GamePhase.GameClear);
-        }
+        return _damageNumberFx;
     }
 
     private void ActivateSkill()
@@ -787,18 +784,46 @@ public class GameManager : MonoBehaviour
                 damage = ally.Shield(damage);
             }
 
+            // シールドを越えた分だけ、敵の上に数字を浮かべておく（耐久はまだ減らさない）
             if (damage > 0)
             {
-                if (CameraShake.Instance != null) CameraShake.Instance.Shake(0.2f, 0.1f);
-                ProcessEnemyAttacks(damage); 
-
-                if (CurrentPhase == GamePhase.GameOver || CurrentPhase == GamePhase.GameClear)
-                {
-                    yield break;
-                }
+                GetDamageNumberFx().Spawn(enemy.transform.position, damage);
             }
 
             yield return new WaitForSeconds(fs.enemyAttackInterval);
+        }
+
+        // 全敵の行動が終わったら、浮かべた数字を耐久へ飛ばし、届いた瞬間に耐久を減らす
+        if (_damageNumberFx != null && _damageNumberFx.HasPending && CurrentPhase == GamePhase.EnemyTurn)
+        {
+            yield return new WaitForSeconds(fs.damageNumberHoldBeforeFly);
+
+            UIManager ui = GetUIManager();
+            yield return _damageNumberFx.FlyAll(ui != null ? ui.HpTextRect : null, value =>
+            {
+                TakeDamage(value);
+                if (ui != null) ui.PlayHpHit();
+                if (CameraShake.Instance != null)
+                    CameraShake.Instance.Shake(fs.damageLandShakeDuration, fs.damageLandShakeMagnitude);
+                if (fs.damageLandSound != null && SoundManager.Instance != null)
+                    SoundManager.Instance.PlaySE(fs.damageLandSound);
+            });
+
+            yield return new WaitForSeconds(fs.damageAfterLandDelay);
+
+            if (CurrentPhase == GamePhase.EnemyTurn)
+            {
+                if (CurrentHp <= 0)
+                {
+                    ChangePhase(GamePhase.GameOver);
+                    yield break;
+                }
+                if (CheckAllEnemiesDefeated())
+                {
+                    ChangePhase(GamePhase.GameClear);
+                    yield break;
+                }
+            }
         }
 
         if (CurrentPhase == GamePhase.EnemyTurn)
